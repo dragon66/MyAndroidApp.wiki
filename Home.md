@@ -123,4 +123,4 @@ The launched app is supposed to look like this:
  ![myandroidapp](https://github.com/dragon66/MyAndroidApp/raw/master/images/launched.png)
 
 The output image with the metadata inserted can be downloaded from the Eclipse DDMS perspective. Click the DDMS perspective will bring us to the following window:
- ![myandroidapp](https://github.com/dragon66/MyAndroidApp/raw/master/images/ddms.png)
+ ![myandroidapp](https://github.com/dragon66/MyAndroidApp/raw/master/images/DDMS.png)
