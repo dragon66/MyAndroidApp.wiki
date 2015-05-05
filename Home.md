@@ -117,3 +117,7 @@ We keep creating another two `_8BIM`:
 And finally insert them into a JPEG image as PHOTOSHOP APP13 segment:
 
       Metadata.insertIRB(fin2, fout, Arrays.asList(jpegQuality, thumbnail, versionInfo, iptc), true);
+
+The launched app is supposed to look like this:
+
+ ![myandroidapp](https://github.com/dragon66/MyAndroidApp/raw/master/images/launched.png)
