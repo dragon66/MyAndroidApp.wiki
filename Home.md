@@ -77,4 +77,26 @@ We continue by opening two input streams and one temp output stream:
 	            "raw", getPackageName()));
       ByteArrayOutputStream fout = new ByteArrayOutputStream();
 
-We are going to extract the EXIF thumbnail from the first input stream and insert it into the second input stream as PHOTOSHOP 8BIM thumbnail along with other PHOTOSHOP 8BIM blocks.
+We are going to extract the EXIF thumbnail from the first input stream and insert it into the second input stream as PHOTOSHOP 8BIM thumbnail along with other PHOTOSHOP 8BIM blocks. The `ByteArrayOutputStream` is for temporary image output.
+
+Next, we define a map to be used to read metadata from the first input stream:
+
+      Map<MetadataType, Metadata> metadataMap = null;
+
+Then the following code try to read metadata, get EXIF thumbnail from the metadata. If it finds a EXIF thumbnail from the metadata, it converts it to a PHOTOSHOP thumbnail and inserts it into the second image as part of the PHOTOSHOP APP13 segment of JPEG image.
+
+      _8BIM thumbnail = null;
+      metadataMap = Metadata.readMetadata(fin);
+      IRB irb = (IRB)metadataMap.get(MetadataType.PHOTOSHOP);
+      if(irb != null)
+	    thumbnail = irb.getThumbnailResource();
+ 	    if(thumbnail == null) {
+	       Exif exif = (Exif)metadataMap.get(MetadataType.EXIF);
+	       ExifThumbnail exifThumbnail = exif.getThumbnail();
+	       if(exifThumbnail != null) { // Convert ExifThumbnail to ThumbnailResource and insert into image
+		  if(exifThumbnail.getRawImage() != null)
+		     thumbnail = new ThumbnailResource(exifThumbnail.getRawImage());
+		  else if(exifThumbnail.getDataType() == Thumbnail.DATA_TYPE_KJpegRGB)
+	   	     thumbnail = new ThumbnailResource(ImageResourceID.THUMBNAIL_RESOURCE_PS5,   exifThumbnail.getDataType(), exifThumbnail.getWidth(), exifThumbnail.getHeight(), exifThumbnail.getCompressedImage());
+	    }
+      }
