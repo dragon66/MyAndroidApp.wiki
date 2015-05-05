@@ -100,3 +100,6 @@ Then the following code try to read metadata, get EXIF thumbnail from the metada
 	   	     thumbnail = new ThumbnailResource(ImageResourceID.THUMBNAIL_RESOURCE_PS5,   exifThumbnail.getDataType(), exifThumbnail.getWidth(), exifThumbnail.getHeight(), exifThumbnail.getCompressedImage());
 	    }
       }
+      // Insert JPEG quality 8BIM
+      _8BIM jpegQuality = new JPEGQuality(JPEGQuality.Quality.QUALITY_10_MAXIMUM, 
+					JPEGQuality.Format.FORMAT_STANDARD, JPEGQuality.ProgressiveScans.PROGRESSIVE_5_SCANS);	
