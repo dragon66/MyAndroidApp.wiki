@@ -108,10 +108,12 @@ We keep creating another two `_8BIM`:
 
       // Create a JPEG version info 8BIM
      _8BIM versionInfo = new VersionInfo(1, true, "Writer", "Reader", 1);
-      // Create IPTC _8BIM
+      // Create an IPTC _8BIM
       IPTC_NAA iptc = new IPTC_NAA();
       iptc.addDataSet(new IPTCDataSet(IPTCRecord.APPLICATION, IPTCApplicationTag.COPYRIGHT_NOTICE.getTag(), "Copyright 2014-2015, yuwen_66@yahoo.com"));
       iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.KEY_WORDS.getTag(), "Welcome 'icafe' user!"));
       iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.CATEGORY.getTag(), "ICAFE"));
 
 And finally insert them into a JPEG image as PHOTOSHOP APP13 segment:
+
+      Metadata.insertIRB(fin2, fout, Arrays.asList(jpegQuality, thumbnail, versionInfo, iptc), true);
