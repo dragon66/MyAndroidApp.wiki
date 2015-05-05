@@ -130,4 +130,6 @@ On the right hand side, under the data->data->com.example.myandroidapp->files, t
 The following is the saved image:
  ![myandroidapp](https://github.com/dragon66/MyAndroidApp/raw/master/images/thumbnail-inserted.jpg)
 
+The image actually contains Google depth map information in XMP format as multiple JPEG APP1 segments which is a different topic and details about it can be found [here](http://stackoverflow.com/questions/21743418/adding-8bim-profile-metadata-to-a-tiff-image-file/28258360#28258360).
+ 
 NOTE: the thumbnail is a from the first input stream, so it's looks different from the saved main image. We did it on purpose to make it clear a thumbnail could be something completely different from the main image.
