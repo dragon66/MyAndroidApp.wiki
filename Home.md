@@ -124,3 +124,7 @@ The launched app is supposed to look like this:
 
 The output image with the metadata inserted can be downloaded from the Eclipse DDMS perspective. Click the DDMS perspective will bring us to the following window:
  ![myandroidapp](https://github.com/dragon66/MyAndroidApp/raw/master/images/DDMS.png)
+
+On the right hand side, under the data->data->com.example.myandroidapp->files, there is a file named thumbnail-inserted.jpg. Click the arrow on the right upper part of the window and you can save the image on your computer. Open it with tools like "XnViewMP" or "JPEGsnoop", you will be able to see the thumbnail and other metadata inserted.
+
+NOTE: the thumbnail is a from the first input stream, so it's looks different from the saved main image. We did it on purpose to make it clear a thumbnail could be something completely different from the main image.
