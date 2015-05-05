@@ -1,1 +1,80 @@
 In order to test pixymeta_android metadata API, we created a simple Eclipse Android project called MyAndroidApp.
+
+The main part of the test is inside the onCreate() method which is shown below:
+
+
+		protected void onCreate(Bundle savedInstanceState) {
+			super.onCreate(savedInstanceState);
+			setContentView(R.layout.activity_main);	
+			ImageView image = (ImageView) findViewById(R.id.test_image);
+			InputStream fin = getResources().openRawResource(
+					getResources().getIdentifier("nikon",
+					"raw", getPackageName()));
+			InputStream fin2 = getResources().openRawResource(
+					getResources().getIdentifier("table",
+					"raw", getPackageName()));
+			ByteArrayOutputStream fout = new ByteArrayOutputStream();
+			Map<MetadataType, Metadata> metadataMap = null;
+			try {
+				_8BIM thumbnail = null;
+				metadataMap = Metadata.readMetadata(fin);
+				IRB irb = (IRB)metadataMap.get(MetadataType.PHOTOSHOP);
+				if(irb != null)
+					thumbnail = irb.getThumbnailResource();
+				if(thumbnail == null) {
+					Exif exif = (Exif)metadataMap.get(MetadataType.EXIF);
+					ExifThumbnail exifThumbnail = exif.getThumbnail();
+					if(exifThumbnail != null) { // Convert ExifThumbnail to ThumbnailResource and insert into image
+						if(exifThumbnail.getRawImage() != null)
+							thumbnail = new ThumbnailResource(exifThumbnail.getRawImage());
+						else if(exifThumbnail.getDataType() == Thumbnail.DATA_TYPE_KJpegRGB)
+							thumbnail = new ThumbnailResource(ImageResourceID.THUMBNAIL_RESOURCE_PS5, exifThumbnail.getDataType(), exifThumbnail.getWidth(), exifThumbnail.getHeight(), exifThumbnail.getCompressedImage());
+					}
+				}
+				// Insert JPEG quality 8BIM
+				_8BIM jpegQuality = new JPEGQuality(JPEGQuality.Quality.QUALITY_10_MAXIMUM, 
+						JPEGQuality.Format.FORMAT_STANDARD, JPEGQuality.ProgressiveScans.PROGRESSIVE_5_SCANS);		
+				// Insert JPEG version info 8BIM
+				_8BIM versionInfo = new VersionInfo(1, true, "Writer", "Reader", 1);
+				// Insert IPTC_NAA 8BIM
+				IPTC_NAA iptc = new IPTC_NAA();
+				iptc.addDataSet(new IPTCDataSet(IPTCRecord.APPLICATION, IPTCApplicationTag.COPYRIGHT_NOTICE.getTag(), "Copyright 2014-2015, yuwen_66@yahoo.com"));
+				iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.KEY_WORDS.getTag(), "Welcome 'icafe' user!"));
+				iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.CATEGORY.getTag(), "ICAFE"));
+				
+				Metadata.insertIRB(fin2, fout, Arrays.asList(jpegQuality, thumbnail, versionInfo, iptc), true);
+				fin.close();
+				fin2.close();
+				fout.close();
+			} catch (IOException e) {
+				image.setImageResource(R.drawable.ic_launcher);
+			}
+			
+			FileOutputStream outputStream;
+
+			try {
+				outputStream = openFileOutput("thumbnail-inserted.jpg", MODE_WORLD_READABLE);
+				outputStream.write(fout.toByteArray());
+				outputStream.close();
+			} catch (Exception e) {
+				Bitmap bMap = BitmapFactory.decodeByteArray(fout.toByteArray(), 0, fout.toByteArray().length);
+				image.setImageBitmap(bMap);
+			}
+		}
+
+
+We first create an `ImageView ` just to show some image so we know it's working when the application is launched (or show some other image when something goes wrong)
+
+      ImageView image = (ImageView) findViewById(R.id.test_image);
+
+We continue by opening two input streams and one temp output stream:
+
+      InputStream fin = getResources().openRawResource(
+	           getResources().getIdentifier("nikon",
+	            "raw", getPackageName()));
+      InputStream fin2 = getResources().openRawResource(
+	            getResources().getIdentifier("table",
+	            "raw", getPackageName()));
+      ByteArrayOutputStream fout = new ByteArrayOutputStream();
+
+We are going to extract the EXIF thumbnail from the first input stream and insert it into the second input stream as PHOTOSHOP 8BIM thumbnail along with other PHOTOSHOP 8BIM blocks.
