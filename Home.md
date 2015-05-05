@@ -83,7 +83,7 @@ Next, we define a map to be used to read metadata from the first input stream:
 
       Map<MetadataType, Metadata> metadataMap = null;
 
-Then the following code try to read metadata, get EXIF thumbnail from the metadata. If it finds a EXIF thumbnail from the metadata, it converts it to a PHOTOSHOP thumbnail and inserts it into the second image as part of the PHOTOSHOP APP13 segment of JPEG image.
+Then the following code try to read metadata, get EXIF thumbnail from the metadata. If it finds a EXIF thumbnail from the metadata, it converts it to a PHOTOSHOP thumbnail and wraps it into a `_8BIM` object.
 
       _8BIM thumbnail = null;
       metadataMap = Metadata.readMetadata(fin);
@@ -100,6 +100,18 @@ Then the following code try to read metadata, get EXIF thumbnail from the metada
 	   	     thumbnail = new ThumbnailResource(ImageResourceID.THUMBNAIL_RESOURCE_PS5,   exifThumbnail.getDataType(), exifThumbnail.getWidth(), exifThumbnail.getHeight(), exifThumbnail.getCompressedImage());
 	    }
       }
-      // Insert JPEG quality 8BIM
+      // Create a JPEGQuality _8BIM
       _8BIM jpegQuality = new JPEGQuality(JPEGQuality.Quality.QUALITY_10_MAXIMUM, 
-					JPEGQuality.Format.FORMAT_STANDARD, JPEGQuality.ProgressiveScans.PROGRESSIVE_5_SCANS);	
+					JPEGQuality.Format.FORMAT_STANDARD, JPEGQuality.ProgressiveScans.PROGRESSIVE_5_SCANS);
+     
+We keep creating another two `_8BIM`:
+
+      // Create a JPEG version info 8BIM
+     _8BIM versionInfo = new VersionInfo(1, true, "Writer", "Reader", 1);
+      // Create IPTC _8BIM
+      IPTC_NAA iptc = new IPTC_NAA();
+      iptc.addDataSet(new IPTCDataSet(IPTCRecord.APPLICATION, IPTCApplicationTag.COPYRIGHT_NOTICE.getTag(), "Copyright 2014-2015, yuwen_66@yahoo.com"));
+      iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.KEY_WORDS.getTag(), "Welcome 'icafe' user!"));
+      iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.CATEGORY.getTag(), "ICAFE"));
+
+And finally insert them into a JPEG image as PHOTOSHOP APP13 segment:
