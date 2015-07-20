@@ -38,7 +38,7 @@ The main part of the test is inside the onCreate() method which is shown below:
 				_8BIM versionInfo = new VersionInfo(1, true, "Writer", "Reader", 1);
 				// Insert IPTC_NAA 8BIM
 				IPTC_NAA iptc = new IPTC_NAA();
-				iptc.addDataSet(IPTCApplicationTag.COPYRIGHT_NOTICE, "Copyright 2014-2015, yuwen_66@yahoo.com"));
+				iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.COPYRIGHT_NOTICE, "Copyright 2014-2015, yuwen_66@yahoo.com"));
 				iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.KEY_WORDS, "Welcome 'icafe' user!"));
 				iptc.addDataSet(new IPTCDataSet(IPTCApplicationTag.CATEGORY, "ICAFE"));
 				
